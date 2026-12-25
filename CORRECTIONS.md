@@ -89,3 +89,8 @@ Against benchmarks: 0.374x the 1e-6 threshold, 0.0374x the 1e-5 threshold, and
 - "WHO 10^-6" relabelled throughout as a screening level adopted for this assessment; it is not a WHO or regulatory limit.
 - Terminology: post-process contamination, unpasteurised, farmhouse. Report source lines corrected.
 - Mac launchers added: `RUN_LOCAL.command`, `PUSH_TO_GITHUB.command`.
+
+## 25 Dec 2026: interface layer
+- New `ui.css` and `ui.js` (loaded last). Icon sidebar with sliding highlight, toolbar with case chips and live mean risk, Go to palette (Cmd/Ctrl+K) for pages and inputs, input boxes with units, steppers, switches, reset and validation, page transitions, light and dark switch.
+- A number that fails its check (negative, probability above 1, empty) is shown in red and is not passed to the model.
+- No model, parameter or result changed.

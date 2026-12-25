@@ -1,0 +1,153 @@
+/* bTB-RISK Studio interface layer. Loaded after the base styles in index.html.
+   Changes the look and motion only; no model or page content lives here. */
+:root{
+  --sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','Segoe UI',system-ui,sans-serif;
+  --display:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Segoe UI',system-ui,sans-serif;
+  --ease:cubic-bezier(.32,.72,0,1); --ease-out:cubic-bezier(.22,1,.36,1);
+  --r-s:8px; --r-m:12px; --r-l:18px; --bar:56px;
+  --ring:0 0 0 4px color-mix(in srgb,var(--brand) 22%,transparent);
+  --hair:color-mix(in srgb,var(--ink) 10%,transparent);
+  --glass:color-mix(in srgb,var(--bg) 72%,transparent);
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);-webkit-font-smoothing:antialiased;letter-spacing:-.003em}
+#view h1,#view h2,#view h3,#view h4{font-family:var(--display);letter-spacing:-.022em}
+#view h1{font-size:clamp(28px,3.2vw,36px);font-weight:700;line-height:1.08}
+#view h2{font-size:21px;font-weight:650;margin-top:34px}
+#view h3{font-size:15.5px;font-weight:650;letter-spacing:-.012em}
+.report h1,.report h2,.report h3{font-family:var(--serif)!important}
+.eyebrow{display:none}
+.lead{font-size:16.5px;line-height:1.5;color:var(--ink-2);max-width:68ch}
+
+/* ---------- sidebar ---------- */
+#rail{background:linear-gradient(180deg,var(--navy),color-mix(in srgb,var(--navy) 86%,#000));border-right:1px solid rgba(255,255,255,.06);transition:width .42s var(--ease),flex-basis .42s var(--ease)}
+#rail .grp{font-size:11px;letter-spacing:.02em;text-transform:none;color:#7f9fae;font-weight:600;padding:16px 12px 6px}
+#rail nav{position:relative}
+#rail a.nav{position:relative;z-index:1;gap:11px;padding:7px 10px;margin:1px 0;border-radius:9px;border-left:0;font-size:13.5px;color:#c4dae3;
+  transition:color .2s,transform .18s var(--ease-out)}
+#rail a.nav .dot{display:none}
+#rail a.nav svg{width:18px;height:18px;flex:0 0 18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.85;transition:opacity .2s,transform .3s var(--ease-out)}
+#rail a.nav:hover{color:#fff;background:transparent}
+#rail a.nav:hover svg{opacity:1;transform:scale(1.06)}
+#rail a.nav:active{transform:scale(.985)}
+#rail a.nav.on{background:transparent;color:#fff;font-weight:600}
+#rail a.nav.on svg{opacity:1;stroke:var(--brand-2)}
+#navpill{position:absolute;left:0;right:0;height:32px;border-radius:9px;background:rgba(255,255,255,.10);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);
+  transform:translateY(0);transition:transform .46s var(--ease),height .3s var(--ease),opacity .2s;opacity:0;pointer-events:none;z-index:0}
+body.rail-min{--rail:68px}
+body.rail-min #rail .brand>div:last-child,body.rail-min #rail .grp,body.rail-min #rail a.nav span.t,body.rail-min .railfoot{display:none}
+body.rail-min #rail a.nav{justify-content:center;padding:9px 0}
+
+/* ---------- toolbar ---------- */
+#appbar{position:sticky;top:0;z-index:60;height:var(--bar);display:flex;align-items:center;gap:12px;padding:0 22px;
+  background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid transparent;transition:border-color .3s,box-shadow .3s}
+#appbar.scrolled{border-bottom-color:var(--hair)}
+#appbar .ib{width:32px;height:32px;display:grid;place-items:center;border:0;background:transparent;border-radius:8px;color:var(--ink-2);cursor:pointer;transition:background .2s,transform .15s}
+#appbar .ib:hover{background:var(--hair)} #appbar .ib:active{transform:scale(.92)}
+#appbar svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#appbar .title{font-family:var(--display);font-weight:650;font-size:15px;letter-spacing:-.015em;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .4s var(--ease)}
+#appbar.scrolled .title{opacity:1;transform:none}
+#appbar .chips{display:flex;gap:6px;margin-left:auto;min-width:0;overflow:hidden}
+#appbar .chip{font-size:12px;color:var(--ink-2);background:var(--surface);border:1px solid var(--hair);border-radius:999px;padding:4px 10px;white-space:nowrap;cursor:pointer;transition:border-color .2s,transform .15s}
+#appbar .chip:hover{border-color:var(--brand)} #appbar .chip:active{transform:scale(.97)}
+#appbar .chip b{font-weight:600;color:var(--ink)}
+#appbar .search{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--hair);background:var(--surface);color:var(--muted);font:inherit;font-size:13px;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+#appbar .search:hover{border-color:var(--brand)} #appbar .search kbd{font:inherit;font-size:11px;border:1px solid var(--hair);border-radius:5px;padding:1px 5px;color:var(--faint)}
+#appbar .risk{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--surface);border:1px solid var(--hair);font-variant-numeric:tabular-nums}
+#appbar .risk i{width:8px;height:8px;border-radius:50%;background:var(--low);transition:background .4s}
+#appbar .risk.mod i{background:var(--mod)} #appbar .risk.high i{background:var(--high)}
+@media (max-width:1100px){#appbar .chips{display:none}}
+@media (max-width:860px){#appbar{display:none}}
+
+/* ---------- page motion ---------- */
+.wrap{padding-top:22px}
+@keyframes pg-in{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
+@keyframes pg-out{to{opacity:0;transform:translateY(-6px)}}
+::view-transition-old(page){animation:pg-out .16s ease-in both}
+::view-transition-new(page){animation:pg-in .42s var(--ease-out) both}
+#view{view-transition-name:page}
+#view.enter{animation:pg-in .42s var(--ease-out) both}
+#view.enter .card,#view.enter .tile,#view.enter .tablewrap{animation:pg-in .5s var(--ease-out) both;animation-delay:calc(var(--i,0)*38ms + 60ms)}
+canvas{transition:opacity .5s var(--ease-out)} canvas.pending{opacity:0}
+
+/* ---------- surfaces ---------- */
+.card{border-radius:var(--r-l);border:1px solid var(--hair);box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 1px 2px rgba(11,31,46,.04),0 12px 32px -18px rgba(11,31,46,.18);padding:20px 22px}
+.tile{border-radius:var(--r-m);border:1px solid var(--hair);padding:14px 16px;transition:transform .35s var(--ease-out),box-shadow .35s,border-color .25s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 14px 30px -18px rgba(11,31,46,.28);border-color:color-mix(in srgb,var(--brand) 35%,var(--hair))}
+.tile .k{font-size:12px;letter-spacing:0;text-transform:none;font-weight:600;color:var(--muted)}
+.tile .v{font-family:var(--display);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tablewrap{border-radius:var(--r-m);border:1px solid var(--hair);overflow:auto}
+.tablewrap th{font-size:11.5px;letter-spacing:.01em;text-transform:none;font-weight:600;color:var(--muted);position:sticky;top:0;background:var(--surface-2)}
+.tablewrap tr{transition:background .15s} .tablewrap tbody tr:hover,.tablewrap tr:hover td{background:color-mix(in srgb,var(--brand) 5%,transparent)}
+.pill{font-weight:600;border-radius:999px}
+button,.btn{transition:transform .15s var(--ease-out),background .2s,box-shadow .2s,border-color .2s}
+button:active{transform:scale(.97)}
+#run,.runbar button{border-radius:10px;font-weight:600;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 6px 16px -8px var(--brand)}
+:focus-visible{outline:0;box-shadow:var(--ring);border-radius:8px}
+
+/* ---------- segmented control (parameter groups) ---------- */
+.steps{position:relative;display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;background:var(--surface-2);border:1px solid var(--hair);border-radius:12px}
+.steps button{position:relative;z-index:1;border:0;background:transparent;border-radius:9px;padding:7px 12px;font-size:12.5px;font-weight:500;color:var(--ink-2)}
+.steps button.on{background:var(--surface);color:var(--ink);font-weight:650;box-shadow:0 1px 2px rgba(11,31,46,.12),0 0 0 .5px var(--hair)}
+
+/* ---------- form fields ---------- */
+.field{gap:6px;margin:0 0 16px;padding:0}
+.field label{font-size:13px;font-weight:600;color:var(--ink);align-items:center;gap:8px}
+.field .src{font-size:10.5px;font-weight:600;letter-spacing:0;text-transform:none;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,currentColor 11%,transparent);margin-left:auto}
+.ctl{position:relative;display:flex;align-items:stretch;height:40px;border-radius:10px;background:var(--surface);border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);
+  box-shadow:0 1px 1px rgba(11,31,46,.04) inset;transition:border-color .2s,box-shadow .25s var(--ease-out),background .2s}
+.ctl:hover{border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+.ctl:focus-within{border-color:var(--brand);box-shadow:var(--ring)}
+.ctl.changed{background:color-mix(in srgb,var(--brand) 5%,var(--surface))}
+.ctl.bad{border-color:var(--high);box-shadow:0 0 0 4px color-mix(in srgb,var(--high) 18%,transparent)}
+.ctl input,.ctl select{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;padding:0 12px!important;font:inherit;font-size:14.5px!important;color:var(--ink);font-variant-numeric:tabular-nums;border-radius:10px;outline:0;height:100%}
+.ctl select{appearance:none;-webkit-appearance:none;padding-right:34px!important;cursor:pointer}
+.ctl.sel::after{content:"";position:absolute;right:13px;top:50%;width:7px;height:7px;border-right:1.7px solid var(--muted);border-bottom:1.7px solid var(--muted);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.ctl input[type=number]{-moz-appearance:textfield} .ctl input::-webkit-outer-spin-button,.ctl input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.ctl .unit{display:flex;align-items:center;padding:0 10px;font-size:12.5px;color:var(--muted);border-left:1px solid var(--hair);white-space:nowrap}
+.ctl .stp{display:flex;border-left:1px solid var(--hair)}
+.ctl .stp button{width:34px;border:0;background:transparent;color:var(--ink-2);font-size:17px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.ctl .stp button+button{border-left:1px solid var(--hair)} .ctl .stp button:last-child{border-radius:0 10px 10px 0}
+.ctl .stp button:hover{background:var(--hair)} .ctl .stp button:active{transform:none;background:color-mix(in srgb,var(--brand) 16%,transparent)}
+.field .err{font-size:12px;color:var(--high);font-weight:500;display:none} .field.invalid .err{display:block}
+.field .hint{font-size:12px;color:var(--muted)}
+.field details.more{font-size:12px;color:var(--muted)}
+.field details.more summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:5px;color:var(--brand);font-weight:600;user-select:none}
+.field details.more summary::-webkit-details-marker{display:none}
+.field details.more summary::before{content:"";width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg);transition:transform .25s var(--ease)}
+.field details.more[open] summary::before{transform:rotate(45deg)}
+.field details.more .body{padding:6px 0 0;line-height:1.5;animation:pg-in .3s var(--ease-out)}
+.field .reset{border:0;background:transparent;color:var(--brand);font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:0;display:none}
+.field.is-changed .reset{display:inline}
+/* switch */
+.sw{display:flex;align-items:center;gap:12px;height:40px}
+.sw button{position:relative;width:51px;height:31px;border-radius:999px;border:0;background:color-mix(in srgb,var(--ink) 18%,transparent);cursor:pointer;transition:background .3s var(--ease);flex:0 0 51px}
+.sw button::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.05);transition:transform .34s var(--ease),width .2s}
+.sw button:active::after{width:32px}
+.sw button[aria-checked=true]{background:var(--brand)} .sw button[aria-checked=true]::after{transform:translateX(20px)}
+.sw button[aria-checked=true]:active::after{transform:translateX(15px)}
+.sw span{font-size:14px;color:var(--ink-2)}
+
+/* ---------- command palette ---------- */
+#pal{position:fixed;inset:0;z-index:200;display:none;align-items:flex-start;justify-content:center;padding-top:14vh;background:rgba(7,23,34,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#pal.open{display:flex;animation:pal-bg .2s ease-out}
+@keyframes pal-bg{from{opacity:0}} @keyframes pal-in{from{opacity:0;transform:translateY(-10px) scale(.97)}}
+#pal .box{width:min(580px,92vw);background:var(--surface);border:1px solid var(--hair);border-radius:16px;box-shadow:0 30px 80px -20px rgba(7,23,34,.5);overflow:hidden;animation:pal-in .32s var(--ease-out)}
+#pal input{width:100%;border:0;outline:0;background:transparent;font:inherit;font-size:17px;padding:16px 18px;color:var(--ink);border-bottom:1px solid var(--hair)}
+#pal ul{list-style:none;margin:0;padding:6px;max-height:46vh;overflow:auto}
+#pal li{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:9px;font-size:14px;cursor:pointer;color:var(--ink-2)}
+#pal li svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#pal li small{margin-left:auto;color:var(--faint);font-size:12px}
+#pal li.sel{background:var(--brand);color:#fff} #pal li.sel small{color:rgba(255,255,255,.75)}
+
+/* ---------- toast ---------- */
+.toast{border-radius:14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:transform .5s var(--ease),opacity .3s}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}html{scroll-behavior:auto}}
+@media print{#appbar,#pal{display:none!important}}
+@media (max-width:860px){#view,#view>*{min-width:0;max-width:100%}.tablewrap{max-width:calc(100vw - 28px)}.ctl{height:44px}}
+@media (max-width:860px){.reportbody [style*="grid"],.reportbody>div{min-width:0;max-width:100%}.reportbody [style*="grid-template-columns"]{grid-template-columns:1fr!important}}
+.grid>*,.reportbody div{min-width:0}
+@media (max-width:860px){.reportbody div{max-width:100%}.reportbody [style*="grid-template-columns"],.reportbody [style*="display:flex"]{display:block!important}}
+@media (max-width:860px){.repmap{grid-template-columns:minmax(0,1fr)!important}}.repmap>*{min-width:0}
+#appbar .risk,#appbar .search,#appbar .ib{flex:0 0 auto;white-space:nowrap}#appbar .chips{flex:0 1 auto}
