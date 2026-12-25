@@ -100,7 +100,7 @@ const DVALUES = [
 ];
 
 const CHEESETYPES = {
-  caerphilly: {label:'Caerphilly, semi-hard', d:59, sd:10, mat:153},
-  cheddar:    {label:'Cheddar',               d:57, sd:8,  mat:120},
+  caerphilly: {label:'Caerphilly, semi-hard', d:58, sd:27.15, mat:153},   /* pooled D: Forgrave et al. 2016 found no significant difference between cheese types */
+  cheddar:    {label:'Cheddar',               d:58, sd:27.15, mat:120},
   parmesan:   {label:'Parmesan type, hard',   d:37.5, sd:5.3, mat:365}
 };

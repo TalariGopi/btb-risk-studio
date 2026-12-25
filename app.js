@@ -23,13 +23,13 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 
 function band(m){
   if(m<1e-7) return {cls:'low', k:'VERY LOW', t:'Very low modelled risk',
-    note:'More than ten times below the WHO tolerable reference of 10⁻⁶ per person per year.'};
+    note:'More than ten times below the 10⁻⁶ screening level per consumer per year.'};
   if(m<1e-6) return {cls:'low', k:'LOW', t:'Low modelled risk',
-    note:'Below the WHO tolerable reference of 10⁻⁶ per person per year.'};
+    note:'Below the 10⁻⁶ screening level per consumer per year.'};
   if(m<1e-5) return {cls:'mod', k:'MODERATE', t:'Moderate modelled risk',
-    note:'Above the WHO reference level but within one order of magnitude of it.'};
+    note:'Above the screening level but within one order of magnitude of it.'};
   return {cls:'high', k:'ELEVATED', t:'Elevated modelled risk',
-    note:'More than ten times the WHO tolerable reference level.'};
+    note:'More than ten times the 10⁻⁶ screening level.'};
 }
 
 /* --------------------------------------------------------------- charts */
@@ -121,7 +121,7 @@ function chartHist(cv,r){
     c.beginPath(); c.moveTo(x(-6),T-6); c.lineTo(x(-6),T+H); c.stroke(); c.setLineDash([]);
     c.fillStyle=css('--high'); c.font='600 10.5px Inter,sans-serif';
     c.textAlign = x(-6)>L+W-70?'right':'left';
-    c.fillText('WHO 10⁻⁶', x(-6)+(x(-6)>L+W-70?-5:5), T+6);
+    c.fillText('Screening level 10⁻⁶', x(-6)+(x(-6)>L+W-70?-5:5), T+6);
   }
   [[r.p05,'5th'],[r.median,'median'],[r.p95,'95th']].forEach(([v,lab])=>{
     if(v<=0) return; const px=x(Math.log10(v)); if(px<L||px>L+W) return;
@@ -735,7 +735,7 @@ function tickerItems(){
     ['Surveillance series', '2010 to 2024'],
     ['Regional Veterinary Offices', '29'],
     ['Mean annual risk', r?sci(r.meanRisk):'—'],
-    ['WHO reference ratio', r?fix(r.whoRatio,3):'—'],
+    ['Ratio to 10⁻⁶ screening level', r?fix(r.whoRatio,3):'—'],
     ['Log reduction', r?fix(r.meanLr,2)+' log₁₀':'—'],
     ['Iterations', r?r.n.toLocaleString():'—']
   ];
@@ -903,7 +903,7 @@ V.home=()=>{
         <button class="btn ghost light" data-go="project">About the project</button>
       </div>
     </div>
-    <div class="hi"><img src="assets/hero.jpg" alt="Irish dairy herd, raw milk and cheese"></div>
+    <div class="hi"><img src="assets/hero.jpg" alt="Irish dairy herd, unpasteurised milk and cheese"></div>
   </div>
 
   <div class="ticker" aria-hidden="true"><div class="tk-track">${tickerItems()}${tickerItems()}</div></div>
@@ -936,7 +936,7 @@ V.home=()=>{
       <div><span>At consumption</span><b>${sci(r.meanConc)} CFU/g</b></div>
       <div><span>Dose per serving</span><b>${sci(r.meanDose)} CFU</b></div>
       <div><span>Annual risk</span><b>${sci(r.meanRisk)}</b></div>
-      <div><span>WHO ratio</span><b>${fix(r.whoRatio,3)}</b></div>
+      <div><span>Ratio to 10⁻⁶</span><b>${fix(r.whoRatio,3)}</b></div>
     </div>
   </div>
 
@@ -946,8 +946,8 @@ V.home=()=>{
       Regional Veterinary Offices at their herd-weighted mean.</div>
       ${irelandMapSVG(COUNTIES.find(c=>c.n===P.county.v)?P.county.v:null)}</div>
     <div class="chartbox"><h3>Distribution of annual risk</h3>
-      <div class="cap">Teal below the WHO 10&#8315;&#8310; reference, amber to 10&#8315;&#8309;, red above.</div>
-      <canvas id="c-hist" role="img" aria-label="Histogram of the simulated annual probability of infection, coloured against the WHO reference level"></canvas></div>
+      <div class="cap">Teal below the 10&#8315;&#8310; screening level, amber to 10&#8315;&#8309;, red above.</div>
+      <canvas id="c-hist" role="img" aria-label="Histogram of the simulated annual probability of infection, coloured against the screening level"></canvas></div>
     <div class="chartbox"><h3>National bTB trend</h3>
       <div class="cap">Herd incidence, 2010 to 2024, against reactor numbers.</div>
       <canvas id="c-trend" role="img" aria-label="Line and bar chart of national bovine tuberculosis herd incidence and reactor numbers, 2010 to 2024"></canvas></div>
@@ -975,7 +975,7 @@ V.project=()=>`
 
   <h2>Why the question arises</h2>
   <p>Unpasteurised cheese production has expanded across Europe, and Ireland now has more than sixty
-  registered farmhouse and artisanal producers. Because these cheeses receive no thermal
+  registered farmhouse and farmhouse producers. Because these cheeses receive no thermal
   pasteurisation, any pathogen present in the milk may survive into the finished product.</p>
   <p><em>Mycobacterium bovis</em>, the agent of bovine tuberculosis, remains relevant wherever the
   disease is endemic in cattle. Ireland reports roughly six notified zoonotic tuberculosis cases each
@@ -992,7 +992,7 @@ V.project=()=>`
     herd-level sensitivity near 0.75 and infection takes time to produce a detectable response.
     Cheese made in this interval is often matured and sold before anyone knows.</p></div>
     <div class="card"><div class="stepno">3</div><h3>Detection</h3><p class="small">A later test removes
-    TB-free status. Because artisan maturation runs from sixty to three hundred and sixty-five days,
+    TB-free status. Because farmhouse maturation runs from sixty to three hundred and sixty-five days,
     product from the window can still be in circulation.</p></div>
   </div>
   <p>Regulation (EC) No 853/2004 prohibits milk from restricted herds entering the food chain without
@@ -1108,7 +1108,7 @@ const GROUPS=[
   {id:'farm',  t:'D. Farm distributions', keys:['nHerdMin','nHerdMode','nHerdMax','pHerdA','pHerdB','pWithinA','pWithinB','yieldMin','yieldMode','yieldMax']},
   {id:'shed',  t:'E. Shedding',          keys:['shedPosMin','shedPosMode','shedPosMax','shedNegMin','shedNegMode','shedNegMax']},
   {id:'proc',  t:'F. Processing',        keys:['curdMin','curdMode','curdMax','concMin','concMode','concMax','dValue','dValueSd','matMin','matMode','matMax','pastLr','pastLrSd','retailMin','retailMode','retailMax','domMin','domMode','domMax','domTempMin','domTempMode','domTempMax']},
-  {id:'cc',    t:'G. Cross-contamination', keys:['ccPMin','ccPMode','ccPMax','ccCMin','ccCMode','ccCMax','ccPastFactor']},
+  {id:'cc',    t:'G. Post-process contamination', keys:['ccPMin','ccPMode','ccPMax','ccCMin','ccCMode','ccCMax','ccPastFactor']},
   {id:'dr',    t:'H. Dose-response',     keys:['rMean','rSd','rLo','rHi','suscA','suscB','bcgA','bcgB','daly']},
   {id:'link',  t:'I. Scenario linkage',  keys:['herdFactor','procFactor','iters']}
 ];
@@ -1182,7 +1182,7 @@ function groupIntro(id){
   const t={
     case:'County selection applies that Regional Veterinary Office’s 2024 herd incidence as a multiplier against the national herd-weighted mean of 6.06%. The seasonal factor, when enabled, adjusts for housing and testing patterns in the month of production.',
     dates:'The four dates place the batch relative to the retrospective window and set the maturation age. Test sensitivity governs how much undetected infection the model carries, through the retrospective uncertainty factor.',
-    cheese:'Cheese type selects the D-value used for maturation inactivation. Setting maturation age to 0 replaces the fixed value with the Pert(30, 120, 365) distribution for Irish artisan cheese.',
+    cheese:'Cheese type selects the D-value used for maturation inactivation. Setting maturation age to 0 replaces the fixed value with the Pert(30, 120, 365) distribution for Irish farmhouse cheese.',
     farm:'Herd size and herd incidence are fitted to CSO returns. Within-herd prevalence follows Collins and More. These are the inputs behind the infected-cow count.',
     shed:'The load entering the bulk tank is split between animals that would react to the tuberculin test and animals that would not, and the prevalence-weighted mix is carried forward. Each term is a composite per-animal load over a milking day, combining how often an infected animal sheds with how much it sheds, because no measured estimate exists for the quantity of M. bovis shed in the milk of tuberculin-positive cattle.',
     proc:'Curd partitioning concentrates cells; maturation inactivates them. Post-ripening storage adds a small temperature-dependent reduction at retail and in the home.',
@@ -1313,7 +1313,7 @@ V.results=()=>{
   ${r.n.toLocaleString()} iterations with Latin hypercube sampling.</p>
 
   <div style="margin:14px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-    ${pill(b.cls,b.t)}${pill('','WHO ratio '+fix(r.whoRatio,3))}
+    ${pill(b.cls,b.t)}${pill('','Ratio to 10⁻⁶: '+fix(r.whoRatio,3))}
     ${pill('',fix(100*above6/r.n,1)+'% of iterations above 10⁻⁶')}
   </div>
 
@@ -1335,7 +1335,7 @@ V.results=()=>{
   5th and 95th percentiles, the probability carried by each of the three regions, a fitted density
   scaled to the bin width, and the descriptive statistics of the output in its own units.</p>
   <div class="grid" style="margin-top:14px">
-    ${rpHost('rp-risk',`${fix(100*above6/r.n,1)}% of iterations exceed the WHO tolerable reference of
+    ${rpHost('rp-risk',`${fix(100*above6/r.n,1)}% of iterations exceed the screening level of
       10⁻⁶ and ${fix(100*above5/r.n,1)}% exceed 10⁻⁵. The fitted curve is a normal density on the
       log₁₀ scale, that is a lognormal in natural units.`)}
     ${rpHost('rp-cum',`Ascending cumulative form of the same output. The two reference levels carry
@@ -1395,12 +1395,12 @@ function resultPanels(r){
     title:'Annual probability of infection per consumer',
     xlabel:'log₁₀ annual probability of infection (per person per year)',
     units:'probability per year',
-    refs:[{v:1e-6,label:'WHO 10⁻⁶'},{v:1e-5,label:'10⁻⁵'}]}));
+    refs:[{v:1e-6,label:'Screening level 10⁻⁶'},{v:1e-5,label:'10⁻⁵'}]}));
   rpMount('rp-cum',w=>cumPanelSVG(w,{data:r.risk,
     title:'Annual probability of infection, cumulative',
     xlabel:'log₁₀ annual probability of infection (per person per year)',
     units:'probability per year',
-    refs:[{v:1e-6,label:'WHO 10⁻⁶'},{v:1e-5,label:'10⁻⁵'}]}));
+    refs:[{v:1e-6,label:'Screening level 10⁻⁶'},{v:1e-5,label:'10⁻⁵'}]}));
   rpMount('rp-dose',w=>distPanelSVG(w,{data:r.dose, log:true,
     title:'Ingested dose per serving',
     xlabel:'log₁₀ dose (CFU per serving)', units:'CFU per serving'}));
@@ -1492,7 +1492,7 @@ V.scenarios.after=()=>{
   chartBarsLog(document.getElementById('c-scen'),
     SCEN.map(({p,r})=>({label:p.n.replace(' average',''), v:r.meanRisk, lo:r.p05, hi:r.p95,
       colour:band(r.meanRisk).cls==='low'?css('--brand'):band(r.meanRisk).cls==='mod'?css('--mod'):css('--high')})),
-    {ref:1e-6,refLabel:'WHO 10⁻⁶'});
+    {ref:1e-6,refLabel:'Screening level 10⁻⁶'});
   chartCounties(document.getElementById('c-cty'),P.county.v);
 };
 
@@ -1530,7 +1530,7 @@ V.sensitivity=()=>{
     gap rather than a control point: no validated human oral dose-response model exists for
     <em>M. bovis</em>, and the truncated lognormal used here spans three orders of magnitude.</p></div>
     <div class="card"><h3>What a risk manager can move</h3><p class="small">Maturation age and the
-    cross-contamination terms are the levers that exist in practice. Herd and county terms describe the
+    post-process contamination terms are the levers that exist in practice. Herd and county terms describe the
     situation rather than offer a control. Facility hygiene and age at sale are where an intervention
     changes the answer.</p></div>
   </div>
@@ -1544,7 +1544,7 @@ const CONTROL={ r:'No, research gap', ccC:'Yes, facility hygiene', ccP:'Yes, fac
   bcg:'No, population immunity', pWithin:'No, epidemiology', nHerd:'No, case fact' };
 /* axis wording for the sampled inputs, used by the scatter panel */
 const X_AXIS={ r:'infectivity parameter r (probability per organism)',
-  ccC:'cross-contamination level (CFU/g)', ccP:'cross-contamination probability',
+  ccC:'post-process contamination level (CFU/g)', ccP:'post-process contamination probability',
   pHerd:'herd-level incidence (proportion)', serving:'serving size (g)',
   shedPos:'reactor load term (CFU per animal per milking day)', dVal:'D-value (days)',
   matur:'maturation age (days)', susc:'host susceptibility (proportion)',
@@ -1586,7 +1586,7 @@ V.primary=()=>{
   <div class="eq">LR = t<sub>maturation</sub> ÷ D &nbsp;&nbsp;&nbsp; S = 10<sup>−LR</sup></div>
   <dl class="kv">
     <dt>Form</dt><dd>Log-linear, no shoulder and no tail</dd>
-    <dt>D in use</dt><dd>Normal(${o.dValue}, ${o.dValueSd}) days, ${CHEESETYPES[o.cheese].label}</dd>
+    <dt>D in use</dt><dd>Lognormal(mean ${o.dValue}, SD ${o.dValueSd}) days, ${CHEESETYPES[o.cheese].label}</dd>
     <dt>Current log reduction</dt><dd>${fix(r.meanLr,3)} log₁₀, surviving fraction ${sci(r.meanSurv)}</dd>
     <dt>Source</dt><dd>Forgrave et al. 2016; independent replicate in Starikoff et al. 2016</dd>
   </dl>
@@ -1734,7 +1734,7 @@ V.spec=()=>{
   annual risk on all sampled inputs, solved through the normal equations.</p>
   <div class="tablewrap"><table>
     <tr><th>Distribution</th><th>Used for</th><th>Sampling route</th></tr>
-    <tr><td>Pert(min, mode, max)</td><td>Herd size, shedding, curd retention, concentration factor, storage, cross-contamination</td><td>Scaled Beta, gamma method</td></tr>
+    <tr><td>Pert(min, mode, max)</td><td>Herd size, shedding, curd retention, concentration factor, storage, post-process contamination</td><td>Scaled Beta, gamma method</td></tr>
     <tr><td>Beta(α, β)</td><td>Herd incidence, within-herd prevalence, susceptibility, BCG</td><td>Gamma method</td></tr>
     <tr><td>Normal(μ, σ)</td><td>D-value, serving size, pasteurisation log reduction</td><td>Latin hypercube, inverse normal</td></tr>
     <tr><td>Lognormal truncated</td><td>Infectivity r</td><td>Latin hypercube, inverse normal</td></tr>
@@ -1757,7 +1757,7 @@ V.spec=()=>{
     <li>Inputs are sampled independently. Correlation between herd size, yield and prevalence is not modelled.</li>
     <li>No growth is modelled at any stage. <em>M. bovis</em> does not grow in cheese, so the chain is inactivation and physical concentration only.</li>
     <li>The response-surface variables are sampled but not yet linked to the D-value.</li>
-    <li>Cross-contamination is treated as independent of herd status, which is the reason risk does not scale linearly with county incidence.</li>
+    <li>Post-process contamination is treated as independent of herd status, which is the reason risk does not scale linearly with county incidence.</li>
   </ul>`;
 };
 
@@ -1766,7 +1766,7 @@ V.params=()=>{
   const byGroup={};
   for(const k in P){ (byGroup[P[k].g]=byGroup[P[k].g]||[]).push(k); }
   const names={case:'Herd and county',dates:'Testing and dates',cheese:'Product and exposure',
-    farm:'Farm distributions',shed:'Shedding',proc:'Processing',cc:'Cross-contamination',
+    farm:'Farm distributions',shed:'Shedding',proc:'Processing',cc:'Post-process contamination',
     dr:'Dose-response',link:'Scenario linkage'};
   return `
   <div class="eyebrow">Evidence</div>
@@ -1795,9 +1795,9 @@ V.params=()=>{
     <tr><th>Date</th><th>Parameter</th><th>Change</th><th>Reason</th></tr>
     <tr><td>19 May 2026</td><td>Infectivity r</td><td>Lognormal(1×10⁻⁴, 1.5×10⁻⁴) to Lognormal(2×10⁻⁵, 3×10⁻⁵)</td>
       <td>The original sat at the conservative high end of the oral dose-response literature. Truncation at [10⁻⁶, 10⁻³] retained.</td></tr>
-    <tr><td>19 May 2026</td><td>Cross-contamination probability</td><td>Pert(0.01, 0.068, 0.15) to Pert(0.005, 0.02, 0.08)</td>
-      <td>Tightened to reflect HACCP-compliant Irish artisan dairies under Regulation (EC) No 852/2004.</td></tr>
-    <tr><td>19 May 2026</td><td>Cross-contamination level</td><td>Pert(0, 0.001, 0.01) to Pert(0, 0.0003, 0.003)</td>
+    <tr><td>19 May 2026</td><td>Post-process contamination probability</td><td>Pert(0.01, 0.068, 0.15) to Pert(0.005, 0.02, 0.08)</td>
+      <td>Tightened to reflect HACCP-compliant Irish farmhouse dairies under Regulation (EC) No 852/2004.</td></tr>
+    <tr><td>19 May 2026</td><td>Post-process contamination level</td><td>Pert(0, 0.001, 0.01) to Pert(0, 0.0003, 0.003)</td>
       <td>Tightened to post-pasteurisation environmental loads in compliant facilities.</td></tr>
     <tr><td>19 May 2026</td><td>Herd size</td><td>Pert(49, 57, 82) to Pert(21.1, 62.6, 124.2)</td>
       <td>Widened to the empirical range across all 29 Regional Veterinary Offices.</td></tr>
@@ -1810,7 +1810,7 @@ V.params=()=>{
     <div class="card"><h3>Shedding into bulk milk</h3><p class="small">Irish isolate data on how often
     and at what level infected cows shed into milk would replace an elicited range with a measured
     one.</p></div>
-    <div class="card"><h3>Facility cross-contamination</h3><p class="small">Environmental swab data from
+    <div class="card"><h3>Facility post-process contamination</h3><p class="small">Environmental swab data from
     Irish farmhouse cheese facilities would move the second and third ranked drivers out of the
     calibrated class.</p></div>
     <div class="card"><h3>Response surface for D-value</h3><p class="small">No published surface links
@@ -1911,7 +1911,7 @@ V.legislation=()=>{
       may not enter the food chain without heat treatment. The regulation addresses the period after
       detection, not the retrospective window before it.</td></tr>
     <tr><td>Regulation (EC) No 852/2004</td><td>General hygiene of foodstuffs, HACCP</td>
-      <td>Governs the facility controls that determine the cross-contamination terms, which rank second
+      <td>Governs the facility controls that determine the post-process contamination terms, which rank second
       and third in the sensitivity analysis.</td></tr>
     <tr><td>Regulation (EC) No 178/2002</td><td>General food law, traceability and withdrawal</td>
       <td>Provides the legal basis for a withdrawal or recall decision if a risk manager concludes one
@@ -1927,14 +1927,14 @@ V.legislation=()=>{
   <h2>Comparison thresholds</h2>
   <div class="tablewrap"><table>
     <tr><th>Reference</th><th>Level</th><th>Origin</th><th>This assessment</th></tr>
-    <tr><td>WHO tolerable risk</td><td class="num">10⁻⁶ per person per year</td>
+    <tr><td>Screening level (adopted here, not a regulatory limit)</td><td class="num">10⁻⁶ per person per year</td>
       <td>Drinking-water guidelines, widely borrowed for food</td>
       <td class="num">${sci(r.meanRisk)} (ratio ${fix(r.whoRatio,3)})</td></tr>
     <tr><td>One in 100,000</td><td class="num">10⁻⁵ per person per year</td>
       <td>Common upper comparison in food risk work</td>
       <td class="num">${fix(100*count(r.risk,1e-5)/r.n,1)}% of iterations exceed it</td></tr>
     <tr><td>95th percentile of this run</td><td class="num">${sci(r.p95)}</td>
-      <td>Upper uncertainty bound</td><td>${r.p95>1e-6?'Exceeds the WHO reference':'Below the WHO reference'}</td></tr>
+      <td>Upper uncertainty bound</td><td>${r.p95>1e-6?'Exceeds the screening level':'Below the screening level'}</td></tr>
   </table></div>
   <div class="warn" style="margin-top:14px">The 10⁻⁶ convention is a comparator, not a standard for
   this product. A result below it does not authorise sale and a result above it does not by itself
@@ -1944,7 +1944,7 @@ V.legislation=()=>{
   <h2>The gap this tool addresses</h2>
   <p>Current EU and national frameworks focus on prospective control: once a herd is restricted, its
   milk is excluded. Neither addresses product already made and matured from milk collected before
-  detection. Because artisan maturation commonly runs from 60 to 365 days, that product can still be in
+  detection. Because farmhouse maturation commonly runs from 60 to 365 days, that product can still be in
   circulation when the herd fails. The assessment supplies quantitative evidence for a decision that
   the legislation leaves to the competent authority.</p>
 
@@ -2002,7 +2002,7 @@ V.validation=()=>{
     <li>Window arithmetic checked against the workbook: 152-day window, 91 days after the clear test, elapsed fraction 0.5987.</li>
     <li>Retrospective uncertainty factor reproduces 1.507 at the workbook's test sensitivity.</li>
     <li>Shedding multiplier confirmed as the square root of the prevalence multiplier.</li>
-    <li>Log reduction reproduces 2.70 for Caerphilly at 153 days with a D-value of 59 days.</li>
+    <li>Mean log reduction for the semi-hard base case at 153 days is about 3.2, using the pooled lognormal D-value (mean 58 days) of Forgrave et al. (2016).</li>
     <li>Effective infectivity confirmed as r × susceptibility × (2 − BCG factor), as implemented in the workbook.</li>
     <li>Sensitivity ranking reproduces the workbook's top three drivers in the same order.</li>
   </ul>
@@ -2013,7 +2013,7 @@ V.validation=()=>{
     <tr><td>No validated human oral dose-response model</td><td>Dominates output variance. The result is
       a range spanning orders of magnitude.</td><td>Human oral challenge evidence, or a defensible
       analogue from a related organism</td></tr>
-    <tr><td>Cross-contamination parameters are elicited, not measured</td><td>Second and third ranked
+    <tr><td>Post-process contamination parameters are elicited, not measured</td><td>Second and third ranked
       drivers rest on assumption. They set the risk floor in well-matured cheese.</td>
       <td>Environmental swab data from Irish farmhouse cheese facilities</td></tr>
     <tr><td>Retrospective weighting coefficient is calibrated</td><td>Scales prevalence within the window.
@@ -2052,7 +2052,7 @@ function options(r,W){
   const b=band(r.meanRisk);
   const base=[
     {k:'Take no product action',
-     when:'Mean and 95th percentile both sit below the WHO reference, the cheese was well matured and the facility has no adverse environmental findings.',
+     when:'Mean and 95th percentile both sit below the 10⁻⁶ screening level, the cheese was well matured and the facility has no adverse environmental findings.',
      basis:'Regulation (EC) No 178/2002 requires action proportionate to risk. A modelled risk below the comparison threshold does not establish a risk requiring withdrawal.',
      cost:'No commercial impact. Carries the residual uncertainty of the infectivity parameter.',
      fit:r.p95<1e-6},
@@ -2091,13 +2091,13 @@ function criticalPoints(r,o,W){
     s:r.countyMult>1.5?'alert':r.countyMult>1?'watch':'ok',
     c:r.countyMult>1.5?'A high-incidence Regional Veterinary Office. Herd infection probability is materially above the national picture.'
       :'Herd infection probability is at or below the national picture.'});
-  pts.push({n:'Post-process cross-contamination',v:'ranked '+(r.src.terms.findIndex(t=>t.key==='ccC')+1)+' of '+r.src.terms.length,
+  pts.push({n:'Post-process post-process contamination',v:'ranked '+(r.src.terms.findIndex(t=>t.key==='ccC')+1)+' of '+r.src.terms.length,
     s:'watch',
     c:'Independent of herd status and not reduced by maturation. Confirm environmental monitoring results and handling practice before relying on the modelled value.'});
   pts.push({n:'Pasteurisation',v:o.pasteurised?'applied':'not applied',
     s:o.pasteurised?'ok':'watch',
     c:o.pasteurised?'Adds about 4.5 log₁₀. Residual risk is set by post-process contamination.'
-      :'Raw milk product. Maturation is the only inactivation step in the chain.'});
+      :'Unpasteurised milk product. Maturation is the only inactivation step in the chain.'});
   return pts;
 }
 
@@ -2142,7 +2142,7 @@ V.report=()=>{
       <tr><td>Assessment date</td><td>${o.dateAssess}</td><td>Case input</td></tr>
       <tr><td>Product</td><td>${CHEESETYPES[o.cheese].label}, ${o.pasteurised?'pasteurised':'raw'} milk</td><td>Case input</td></tr>
       <tr><td>Maturation at sale</td><td>${o.maturationFixed||'distributed'} days</td><td>Case input</td></tr>
-      <tr><td>Test type and sensitivity</td><td>SICTT, Se ${fix(o.seTst,3)}, Sp ${fix(o.spTst,3)}</td><td>Clegg et al. 2011</td></tr>
+      <tr><td>Test type and sensitivity</td><td>SICTT, Se ${fix(o.seTst,3)}, Sp ${fix(o.spTst,3)}</td><td>Nuñez-Garcia et al. 2018 (severe interpretation)</td></tr>
     </table></div>
 
     <h3>3. Geographic context</h3>
@@ -2177,19 +2177,19 @@ V.report=()=>{
     <div class="tablewrap"><table>
       <tr><th>Module</th><th>Basis</th><th>Source</th></tr>
       <tr><td>Herd infection</td><td>Beta(58.02, 1394.92) herd incidence; Beta(2.8, 25.7) within-herd prevalence</td>
-        <td>CSO DAA01 2010–2023; Collins and More 2022</td></tr>
+        <td>DAFM bovine TB statistics 2010–2024; Olea-Popelka et al. 2004</td></tr>
       <tr><td>Milk shedding</td><td>Pert reactor and non-reactor per-animal load terms, prevalence weighted; elicited composites, no measured estimate exists</td>
-        <td>Collins 2021; Nuñez-Garcia et al. 2017</td></tr>
-      <tr><td>Cheese manufacture</td><td>Curd retention Pert(0.75, 0.84, 0.95); concentration factor Pert(3, 6, 10)</td>
+        <td>Elicited load; Collins et al. 2022 for prevalence in milk</td></tr>
+      <tr><td>Cheese manufacture</td><td>Curd retention Pert(0.75, 0.84, 0.97); concentration factor Pert(2.3, 4.8, 5.8)</td>
         <td>Forgrave et al. 2016; Walstra et al.</td></tr>
       <tr><td>Maturation</td><td>Log-linear D-value, Normal(${o.dValue}, ${o.dValueSd}) days</td>
         <td>Forgrave et al. 2016; Starikoff et al. 2016</td></tr>
-      <tr><td>Cross-contamination</td><td>Pert probability and level, post-process</td>
-        <td>Tiwari et al. 2014; Falkinham 2009; FSAI environmental data</td></tr>
+      <tr><td>Post-process contamination</td><td>Pert probability and level, post-process</td>
+        <td>Elicited: no measured data for <em>M. bovis</em> in semi-hard cheese</td></tr>
       <tr><td>Consumption</td><td>Serving ${o.serving} g, ${fix(r.servings,1)} servings per year, ${fix(o.pConsume,2)} consumption probability</td>
-        <td>IUNA National Adult Nutrition Survey 2021</td></tr>
+        <td>Lyons et al. 2013; IUNA National Adult Nutrition Survey II 2024</td></tr>
       <tr><td>Dose-response</td><td>Exponential, truncated lognormal infectivity</td>
-        <td>ACMSF 2015; EFSA BIOHAZ 2014; Pérez-Lago 2014</td></tr>
+        <td>Screening assumption; ACMSF 2011; Clarke et al. 2007; WHO 2016</td></tr>
       <tr><td>Simulation</td><td>${r.n.toLocaleString()} iterations, Latin hypercube sampling</td>
         <td>bTB-RISK Studio engine, reimplementing the @RISK workbook of 19 May 2026</td></tr>
     </table></div>
@@ -2214,10 +2214,10 @@ V.report=()=>{
       <tr><td>Expected annual cases</td><td class="num">${fix(r.cases,4)}</td><td class="num">—</td>
         <td class="num">95th ${fix(r.cases95,4)}</td></tr>
       <tr><td>Total annual DALYs</td><td class="num">${fix(r.dalys,4)}</td><td class="num">—</td><td class="num">—</td></tr>
-      <tr><td>Ratio to WHO 10⁻⁶</td><td class="num">${fix(r.whoRatio,3)}</td><td class="num">—</td><td class="num">—</td></tr>
+      <tr><td>Ratio to 10⁻⁶ screening level</td><td class="num">${fix(r.whoRatio,3)}</td><td class="num">—</td><td class="num">—</td></tr>
     </table></div>
     <p><strong>Risk band: ${b.t}.</strong> ${b.note} ${fix(100*count(r.risk,1e-6)/r.n,1)}% of iterations
-    exceed the WHO reference level.</p>
+    exceed the 10⁻⁶ screening level.</p>
     <div class="grid" style="margin-top:12px">
       ${rpHost('rp-rep1','Simulated annual probability of infection per consumer, with delimiters at the 5th and 95th percentiles and a fitted lognormal density.')}
       ${rpHost('rp-rep2','The same output in ascending cumulative form, with the exceedance probability at each reference level.')}
@@ -2251,7 +2251,7 @@ V.report=()=>{
     <h3>11. Uncertainty statement</h3>
     <p>The dominant source of uncertainty is the infectivity parameter, which carries a standardised
     regression coefficient of ${r.src.terms[0].src.toFixed(3)} and for which no validated human oral
-    dose-response model exists. The cross-contamination terms rank next and rest on elicited rather than
+    dose-response model exists. The post-process contamination terms rank next and rest on elicited rather than
     measured values. The reported interval reflects parameter uncertainty within the model structure and
     does not include structural uncertainty about the model itself.</p>
 
@@ -2265,12 +2265,12 @@ V.report.after=()=>{
     title:'Annual probability of infection per consumer',
     xlabel:'log₁₀ annual probability of infection (per person per year)',
     units:'probability per year',
-    refs:[{v:1e-6,label:'WHO 10⁻⁶'},{v:1e-5,label:'10⁻⁵'}]}));
+    refs:[{v:1e-6,label:'Screening level 10⁻⁶'},{v:1e-5,label:'10⁻⁵'}]}));
   rpMount('rp-rep2',w=>cumPanelSVG(w,{data:r.risk,
     title:'Annual probability of infection, cumulative',
     xlabel:'log₁₀ annual probability of infection (per person per year)',
     units:'probability per year',
-    refs:[{v:1e-6,label:'WHO 10⁻⁶'},{v:1e-5,label:'10⁻⁵'}]}));
+    refs:[{v:1e-6,label:'Screening level 10⁻⁶'},{v:1e-5,label:'10⁻⁵'}]}));
   rpMount('rp-rep3',w=>tornadoPanelSVG(w,r.src.terms,{max:8,
     title:'Tornado of input importance',
     subtitle:'Model R² = '+fix(r.src.r2,3)+' across '+r.n.toLocaleString()+' iterations'}));

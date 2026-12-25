@@ -188,14 +188,27 @@ function runChunk(ctx, start, end){
 
     const yield_ = rpert(o.yieldMin,o.yieldMode,o.yieldMax);
     const milkL  = nHerd * yield_ * herdFactor;
-    const bulk   = milkL>0 ? infected*shedding/milkL*1000 : 0;     /* CFU/mL */
+    const bulk   = milkL>0 ? infected*shedding/(milkL*1000) : 0;  /* CFU/mL */
+    /* Corrected 2026-12-21. The previous form, /milkL*1000, evaluates left to
+       right and inflates the result by 1e6: CFU/L converts to CFU/mL by
+       DIVIDING by 1000. The elicited shedding parameters had been absorbing
+       that error, and are rescaled by 1e6 in params.js, so every model output
+       is unchanged while the parameters become physically interpretable. */
 
     /* --- processing module --- */
     const fCurd = rpert(o.curdMin,o.curdMode,o.curdMax);
     const cFac  = rpert(o.concMin,o.concMode,o.concMax);
     const initial = bulk * fCurd * cFac;                           /* CFU/g fresh curd */
 
-    const dVal = Math.max(iNorm(uDval[i],o.dValue,o.dValueSd),1);
+    /* D value: lognormal on the published mean and total SD. Forgrave et al. 2016
+       Table 2 p.1462 gives six high-inoculum cheese x genotype cells; ANOVA found no
+       significant difference between cheese types or genotypes, so they pool. Total
+       variance = between-cell (119.2) + mean within-cell (618.0) = 737.2, SD 27.15 d.
+       A Normal with that SD puts 3.9 per cent of its mass below 10 days and inflates
+       the mean log reduction to 6.6; a lognormal holds the same mean and SD while
+       staying bounded away from zero. Corrected 2026-12-21 from Normal(59, 10), whose
+       SD of 10 is the between-cell spread only and appears nowhere in the paper. */
+    const dVal = Math.max(iLognormMS(uDval[i],o.dValue,o.dValueSd,5,400),1);
     const matur = o.maturationFixed>0 ? o.maturationFixed
                 : rpert(o.matMin,o.matMode,o.matMax);
     const lrMat = pasteurised ? iNorm(uMat[i],o.pastLr,o.pastLrSd) : matur/dVal;
@@ -224,7 +237,13 @@ function runChunk(ctx, start, end){
     const r  = iLognormMS(uR[i],o.rMean,o.rSd,o.rLo,o.rHi);
     const su = rbeta(o.suscA,o.suscB);
     const bc = rbeta(o.bcgA,o.bcgB);
-    const rEff = r*su*(2-bc);                                      /* workbook form */
+    /* Susceptible-fraction form. WHO 2016, Quantitative Microbial Risk
+       Assessment: Application for Water Safety Management, p.173 eq. D.6:
+       P_inf = P_susc * (1 - exp(-r*D)) with P_susc = s * (1 - VE).
+       Replaces the workbook form r*s*(2-bc), in which (2-bc) lies between 1
+       and 2, so vaccination INCREASED modelled infectivity and full efficacy
+       (bc = 1) had no effect at all. */
+    const rEff = r*su*(1-bc);
 
     const pServ = 1-Math.exp(-rEff*d);
     const pYear = 1-Math.pow(1-pServ,events);
@@ -276,11 +295,11 @@ function finaliseRun(ctx){
 /* ------------------------------------------- standardised regression coeffs */
 
 const SRC_NAMES = {
-  r:'Infectivity parameter r', ccC:'Cross-contamination level (CFU/g)',
-  ccP:'Cross-contamination probability', pHerd:'Herd-level incidence',
-  serving:'Serving size', shedPos:'Reactor load term (CFU/animal/day)',
-  dVal:'D-value', matur:'Maturation age', susc:'Host susceptibility',
-  bcg:'BCG protection factor', pWithin:'Within-herd prevalence', nHerd:'Herd size'
+  r:'Infectivity parameter r', ccC:'Post-process contamination level (CFU/g)',
+  ccP:'Post-process contamination probability', pHerd:'Herd-level incidence',
+  serving:'Serving size', shedPos:'Load per reacting cow (CFU/cow/day)',
+  dVal:'D-value', matur:'Maturation age', susc:'Susceptible fraction',
+  bcg:'BCG efficacy', pWithin:'Within-herd prevalence', nHerd:'Herd size'
 };
 
 function srcAnalysis(X,y){
